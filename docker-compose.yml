@@ -1,0 +1,39 @@
+services:
+  frontend:
+    build:
+      context: C:/Online-Food-Delivery
+      dockerfile: Dockerfile
+    container_name: indus-frontend-container
+    restart: unless-stopped
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+    networks:
+      - indus-network
+
+  backend:
+    build:
+      context: C:/Online-food-delivery-backend/Indus-Restaurant
+      dockerfile: Dockerfile
+    container_name: indus-backend
+    restart: unless-stopped
+    ports:
+      - "8081:8080"
+    env_file:
+      - .env
+    environment:
+      DB_URL: "jdbc:mysql://indus-mysql:3306/${MYSQL_DATABASE}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC"
+      DB_USERNAME: "${MYSQL_USER}"
+      DB_PASSWORD: "${MYSQL_PASSWORD}"
+      WHATSAPP_PHONE_NUMBER_ID: "${WHATSAPP_PHONE_NUMBER_ID}"
+      WHATSAPP_ACCESS_TOKEN: "${WHATSAPP_ACCESS_TOKEN}"
+      RESTAURANT_OWNER_WHATSAPP: "${RESTAURANT_OWNER_WHATSAPP}"
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    networks:
+      - indus-network
+
+networks:
+  indus-network:
+    external: true
+    name: indus-network
